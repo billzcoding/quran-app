@@ -53,6 +53,27 @@ export default function RootLayout() {
             <Stack.Screen name="finder" options={{ animation: "slide_from_right" }} />
             <Stack.Screen name="trivia" options={{ animation: "slide_from_right" }} />
             <Stack.Screen name="prophets" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="videos" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="about" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="lessons" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="lesson/[id]" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="top-questions" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="verses" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="offers" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="tasbih" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="names" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="duas" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="hijri" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="mosques" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="bookmarks" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="journal" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="settings" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="reminders" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="hifz" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="hifz-test" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="learn" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="player/[id]" options={{ animation: "slide_from_bottom" }} />
+            <Stack.Screen name="share" options={{ animation: "slide_from_bottom", presentation: "modal" }} />
           </Stack>
         </QueryClientProvider>
       </SafeAreaProvider>

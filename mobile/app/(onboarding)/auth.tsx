@@ -2,7 +2,7 @@ import { useState } from "react";
 import { View, TextInput, Platform } from "react-native";
 import * as AppleAuthentication from "expo-apple-authentication";
 import { router } from "expo-router";
-import { Text, Button, Screen } from "@/components";
+import { Text, Button, Screen, IslamicPattern, Crescent } from "@/components";
 import { colors, spacing, radius } from "@/theme/tokens";
 import { signInWithApple, signInWithEmail, signUpWithEmail } from "@/lib/auth";
 import { useAppStore } from "@/store/useAppStore";
@@ -91,7 +91,14 @@ export default function Auth() {
 
   return (
     <Screen>
+      <IslamicPattern color={colors.gold} opacity={0.05} tile={54} />
       <View style={{ flex: 1, justifyContent: "center", gap: spacing.md }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, marginBottom: spacing.sm }}>
+          <Crescent size={34} color={colors.goldSoft} />
+          <Text variant="caption" color={colors.goldSoft}>
+            QUR'AN CHAT
+          </Text>
+        </View>
         <Text variant="h1">{mode === "signup" ? "Create your account" : "Welcome back"}</Text>
         <Text variant="body" color={colors.textMuted} style={{ marginBottom: spacing.lg }}>
           Save your bookmarks, chat history, and daily streak.

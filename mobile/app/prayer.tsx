@@ -5,7 +5,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import { Text, Header } from "@/components";
+import { Text, Header, IslamicPattern } from "@/components";
 import { colors, spacing, radius, gradients } from "@/theme/tokens";
 import { usePrayerTimes, formatCountdown, Prayer } from "@/features/prayer/usePrayerTimes";
 
@@ -68,8 +68,9 @@ export default function PrayerScreen() {
                 colors={gradients.emerald}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
-                style={{ borderRadius: radius.lg, padding: spacing.xl }}
+                style={{ borderRadius: radius.lg, padding: spacing.xl, overflow: "hidden" }}
               >
+                <IslamicPattern color={colors.text} opacity={0.08} tile={46} />
                 <Text variant="caption" color={colors.cream}>
                   NEXT PRAYER
                 </Text>

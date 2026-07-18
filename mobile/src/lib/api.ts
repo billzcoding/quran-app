@@ -14,6 +14,36 @@ async function authHeader(): Promise<Record<string, string>> {
     : {};
 }
 
+export interface LearnWord {
+  arabic: string;
+  transliteration: string;
+  meaning: string;
+}
+
+/** Word-by-word teaching breakdown of an ayah (via the Gemini /api/learn route). */
+export async function learnAyah(
+  arabic: string,
+  translation?: string,
+  reference?: string,
+): Promise<{ words: LearnWord[]; summary: string }> {
+  if (!config.apiBaseUrl) {
+    throw new Error("API URL not set. Add EXPO_PUBLIC_API_URL to mobile/.env and restart.");
+  }
+  const res = await fetch(`${config.apiBaseUrl}/api/learn`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...(await authHeader()) },
+    body: JSON.stringify({ arabic, translation, reference }),
+  });
+  if (!res.ok) {
+    let detail = "";
+    try {
+      detail = (await res.json())?.error ?? "";
+    } catch {}
+    throw new Error(`Learn request failed (${res.status}). ${detail}`.trim());
+  }
+  return res.json();
+}
+
 export async function checkHealth(): Promise<{ ok: boolean; service?: string }> {
   try {
     const res = await fetch(`${config.apiBaseUrl}/api/health`);

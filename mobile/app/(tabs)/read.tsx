@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { View, ActivityIndicator } from "react-native";
+import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { Text, Card, Screen } from "@/components";
+import { Text, Card, Screen, Skeleton } from "@/components";
 import { colors, spacing, radius } from "@/theme/tokens";
 import { supabase } from "@/lib/supabase";
 
@@ -44,7 +44,29 @@ export default function Read() {
       </View>
 
       {loading ? (
-        <ActivityIndicator color={colors.gold} style={{ marginTop: spacing["2xl"] }} />
+        <View style={{ gap: spacing.sm }}>
+          {Array.from({ length: 8 }).map((_, i) => (
+            <View
+              key={i}
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: spacing.md,
+                padding: spacing.lg,
+                borderRadius: radius.lg,
+                backgroundColor: colors.bgElevated,
+                borderWidth: 1,
+                borderColor: colors.line,
+              }}
+            >
+              <Skeleton height={40} width={40} round={radius.md} />
+              <View style={{ flex: 1, gap: 6 }}>
+                <Skeleton height={15} width="55%" />
+                <Skeleton height={12} width="35%" />
+              </View>
+            </View>
+          ))}
+        </View>
       ) : surahs.length === 0 ? (
         <Card>
           <Text variant="bodyStrong">No surahs loaded yet</Text>

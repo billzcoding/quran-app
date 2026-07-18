@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { View, FlatList, Pressable, ActivityIndicator, Alert } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, router } from "expo-router";
 import { Audio } from "expo-av";
-import { Text, Header } from "@/components";
-import { colors, spacing, radius } from "@/theme/tokens";
+import { Text, Header, IslamicPattern } from "@/components";
+import { colors, spacing, radius, gradients } from "@/theme/tokens";
 import { useSurah, AyahRow } from "@/features/reader/useSurah";
+import { useHifz, HifzStatus } from "@/features/hifz/hifz";
 import { supabase } from "@/lib/supabase";
 
 /**
@@ -25,6 +27,7 @@ export default function SurahScreen() {
   const [playingId, setPlayingId] = useState<number | null>(null);
   const soundRef = useRef<Audio.Sound | null>(null);
   const [bookmarks, setBookmarks] = useState<Set<number>>(new Set());
+  const { map: hifzMap, cycle: cycleHifz } = useHifz();
 
   // Load existing bookmarks for this user.
   useEffect(() => {
@@ -112,6 +115,8 @@ export default function SurahScreen() {
       <Header
         title={meta?.name_en ?? "…"}
         subtitle={meta ? `${meta.name_translation} · ${meta.ayah_count} ayahs` : undefined}
+        rightIcon="play-circle"
+        onRightPress={() => router.push(`/player/${surahId}`)}
       />
 
       {loading ? (
@@ -127,6 +132,28 @@ export default function SurahScreen() {
           keyExtractor={(a) => String(a.id)}
           contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing["3xl"] }}
           onScrollToIndexFailed={() => {}}
+          ListHeaderComponent={
+            <Pressable
+              onPress={() => router.push(`/player/${surahId}`)}
+              style={{ borderRadius: radius.lg, overflow: "hidden", borderWidth: 1, borderColor: colors.glassBorder, marginBottom: spacing.lg }}
+            >
+              <LinearGradient colors={gradients.hero} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: spacing.lg, flexDirection: "row", alignItems: "center", gap: spacing.md }}>
+                <IslamicPattern color={colors.gold} opacity={0.08} tile={40} />
+                <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: colors.glassStrong, borderWidth: 1, borderColor: colors.glassBorder, alignItems: "center", justifyContent: "center" }}>
+                  <Ionicons name="play" size={24} color={colors.text} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text variant="bodyStrong" color={colors.text}>
+                    Listen to this Surah
+                  </Text>
+                  <Text variant="caption" color={colors.goldSoft}>
+                    Recitation · or Recite + English translation
+                  </Text>
+                </View>
+                <Ionicons name="chevron-forward" size={20} color={colors.text} />
+              </LinearGradient>
+            </Pressable>
+          }
           renderItem={({ item }) => (
             <AyahCard
               ayah={item}
@@ -135,6 +162,19 @@ export default function SurahScreen() {
               highlighted={item.number_in_surah === targetAyah}
               onPlay={() => togglePlay(item)}
               onBookmark={() => toggleBookmark(item)}
+              hifzStatus={hifzMap[item.id]}
+              onHifz={() => cycleHifz(item.id)}
+              onLearn={() => router.push(`/learn?surah=${surahId}&ayah=${item.number_in_surah}`)}
+              onShare={() =>
+                router.push({
+                  pathname: "/share",
+                  params: {
+                    arabic: item.text_uthmani,
+                    translation: item.translation ?? "",
+                    reference: `${meta?.name_en ?? ""} ${surahId}:${item.number_in_surah}`,
+                  },
+                })
+              }
             />
           )}
         />
@@ -150,6 +190,10 @@ function AyahCard({
   highlighted,
   onPlay,
   onBookmark,
+  onShare,
+  hifzStatus,
+  onHifz,
+  onLearn,
 }: {
   ayah: AyahRow;
   playing: boolean;
@@ -157,6 +201,10 @@ function AyahCard({
   highlighted: boolean;
   onPlay: () => void;
   onBookmark: () => void;
+  onShare: () => void;
+  hifzStatus?: HifzStatus;
+  onHifz: () => void;
+  onLearn: () => void;
 }) {
   return (
     <View
@@ -195,6 +243,16 @@ function AyahCard({
             />
           </Pressable>
         )}
+        <Pressable onPress={onHifz} hitSlop={10} style={{ marginRight: spacing.lg }}>
+          <Ionicons
+            name={hifzStatus === "memorized" ? "school" : "school-outline"}
+            size={21}
+            color={hifzStatus === "memorized" ? colors.success : hifzStatus === "learning" ? colors.gold : colors.textMuted}
+          />
+        </Pressable>
+        <Pressable onPress={onShare} hitSlop={10} style={{ marginRight: spacing.lg }}>
+          <Ionicons name="share-social-outline" size={22} color={colors.textMuted} />
+        </Pressable>
         <Pressable onPress={onBookmark} hitSlop={10}>
           <Ionicons
             name={bookmarked ? "bookmark" : "bookmark-outline"}
@@ -225,6 +283,17 @@ function AyahCard({
           {ayah.translation}
         </Text>
       )}
+
+      {/* Learn word-by-word */}
+      <Pressable
+        onPress={onLearn}
+        style={{ flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", marginTop: spacing.md, paddingHorizontal: spacing.md, paddingVertical: 7, borderRadius: radius.full, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line }}
+      >
+        <Ionicons name="language" size={14} color={colors.mint} />
+        <Text variant="caption" color={colors.mint}>
+          Learn word-by-word
+        </Text>
+      </Pressable>
     </View>
   );
 }

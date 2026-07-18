@@ -9,11 +9,13 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import Animated, { FadeInUp } from "react-native-reanimated";
 import { Text } from "@/components/Text";
 import { Markdown } from "@/components/Markdown";
-import { colors, spacing, radius } from "@/theme/tokens";
+import { IslamicPattern } from "@/components/decor";
+import { colors, spacing, radius, gradients } from "@/theme/tokens";
 import { streamChat } from "@/lib/api";
 import { extractCitations } from "@/lib/citations";
 import { supabase } from "@/lib/supabase";
@@ -235,26 +237,39 @@ const SUGGESTED = [
 
 function Empty({ onPick }: { onPick: (q: string) => void }) {
   return (
-    <View style={{ paddingTop: spacing["2xl"] }}>
-      <View style={{ alignItems: "center", marginBottom: spacing.xl }}>
-        <View
-          style={{
-            width: 64,
-            height: 64,
-            borderRadius: radius.full,
-            backgroundColor: colors.surface,
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <Ionicons name="sparkles" size={28} color={colors.gold} />
-        </View>
-        <Text variant="h2" center style={{ marginTop: spacing.md }}>
-          Ask anything about the Qur'an
-        </Text>
-        <Text variant="body" color={colors.textMuted} center style={{ marginTop: spacing.xs }}>
-          Every answer is grounded in the Qur'an and cites the verses it draws from.
-        </Text>
+    <View style={{ paddingTop: spacing.xl }}>
+      <View
+        style={{
+          borderRadius: radius.xl,
+          overflow: "hidden",
+          borderWidth: 1,
+          borderColor: colors.glassBorder,
+          marginBottom: spacing.xl,
+        }}
+      >
+        <LinearGradient colors={gradients.royal} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: spacing.xl, alignItems: "center" }}>
+          <IslamicPattern color={colors.gold} opacity={0.08} tile={44} />
+          <View
+            style={{
+              width: 66,
+              height: 66,
+              borderRadius: radius.full,
+              backgroundColor: colors.glassStrong,
+              borderWidth: 1,
+              borderColor: colors.glassBorder,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Ionicons name="sparkles" size={28} color={colors.gold} />
+          </View>
+          <Text variant="h2" center color={colors.text} style={{ marginTop: spacing.md }}>
+            Ask anything about the Qur'an
+          </Text>
+          <Text variant="body" color={colors.goldSoft} center style={{ marginTop: spacing.xs, opacity: 0.95 }}>
+            Every answer is grounded in the Qur'an and cites the verses it draws from.
+          </Text>
+        </LinearGradient>
       </View>
 
       <Text variant="caption" color={colors.textMuted} style={{ marginBottom: spacing.sm }}>

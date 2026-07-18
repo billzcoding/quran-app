@@ -10,7 +10,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
-import { Text, Button } from "@/components";
+import { Text, Button, IslamicPattern, Crescent } from "@/components";
 import { colors, spacing, radius } from "@/theme/tokens";
 import { STEPS } from "@/features/onboarding/steps";
 import { useAppStore } from "@/store/useAppStore";
@@ -169,8 +169,10 @@ function BuildingPlan() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg, alignItems: "center", justifyContent: "center" }}>
+      <IslamicPattern color={colors.gold} opacity={0.06} tile={54} />
       <Animated.View entering={FadeIn} style={{ alignItems: "center", paddingHorizontal: spacing.xl }}>
-        <ActivityIndicator size="large" color={colors.gold} />
+        <Crescent size={64} color={colors.goldSoft} />
+        <ActivityIndicator size="large" color={colors.gold} style={{ marginTop: spacing.xl }} />
         <Text variant="h2" center style={{ marginTop: spacing.xl }}>
           Building your plan
         </Text>
