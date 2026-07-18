@@ -1,0 +1,23 @@
+# deps
+node_modules/
+.expo/
+dist/
+web-build/
+
+# env
+.env
+.env.local
+*.env
+
+# native
+ios/
+android/
+*.log
+
+# vercel
+.vercel/
+
+# misc
+.DS_Store
+*.pem
+coverage/

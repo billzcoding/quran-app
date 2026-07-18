@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "Qur'an Chat",
+    "slug": "quran-chat",
+    "version": "0.1.0",
+    "scheme": "quranchat",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": false,
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#0B1F1A"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "social.eightx.quranchat",
+      "usesAppleSignIn": true,
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Used to calculate accurate prayer times and Qibla direction for your location.",
+        "UIBackgroundModes": ["audio"]
+      }
+    },
+    "android": {
+      "package": "social.eightx.quranchat"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-apple-authentication",
+      "expo-secure-store"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "REPLACE_WITH_EAS_PROJECT_ID"
+      }
+    }
+  }
+}
