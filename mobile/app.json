@@ -24,6 +24,16 @@
     "android": {
       "package": "social.eightx.quranchat"
     },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "name": "Qur'an Chat",
+      "shortName": "Qur'an Chat",
+      "themeColor": "#0B1F1A",
+      "backgroundColor": "#0B1F1A",
+      "display": "standalone",
+      "orientation": "portrait"
+    },
     "plugins": [
       "expo-router",
       "expo-apple-authentication",

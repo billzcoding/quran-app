@@ -44,6 +44,38 @@ export async function learnAyah(
   return res.json();
 }
 
+export interface StudyVerse {
+  reference: string;
+  quote: string;
+  insight: string;
+}
+export interface StudyResult {
+  title: string;
+  overview: string;
+  verses: StudyVerse[];
+  lessons: string[];
+}
+
+/** Reference-rich study of a Qur'anic topic or life situation (via /api/study). */
+export async function studyTopic(query: string): Promise<StudyResult> {
+  if (!config.apiBaseUrl) {
+    throw new Error("API URL not set. Add EXPO_PUBLIC_API_URL to mobile/.env and restart.");
+  }
+  const res = await fetch(`${config.apiBaseUrl}/api/study`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...(await authHeader()) },
+    body: JSON.stringify({ query }),
+  });
+  if (!res.ok) {
+    let detail = "";
+    try {
+      detail = (await res.json())?.error ?? "";
+    } catch {}
+    throw new Error(`Study request failed (${res.status}). ${detail}`.trim());
+  }
+  return res.json();
+}
+
 export async function checkHealth(): Promise<{ ok: boolean; service?: string }> {
   try {
     const res = await fetch(`${config.apiBaseUrl}/api/health`);

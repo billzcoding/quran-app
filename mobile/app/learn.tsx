@@ -10,6 +10,7 @@ import { Text, Header, IslamicPattern, StarField, Skeleton } from "@/components"
 import { colors, spacing, radius, gradients } from "@/theme/tokens";
 import { supabase } from "@/lib/supabase";
 import { learnAyah, LearnWord } from "@/lib/api";
+import { splitBismillah } from "@/features/reader/bismillah";
 
 // Curated starter lessons — short, well-known ayat that teach well word-by-word.
 const LESSONS = [
@@ -65,7 +66,9 @@ export default function Learn() {
         .limit(1);
       const translation: string | null = (t as any)?.[0]?.text ?? null;
       const ref = `${(a as any).surahs?.name_en ?? `Surah ${surah}`} ${surah}:${ayahNo}`;
-      const data: AyahData = { arabic: (a as any).text_uthmani, translation, reference: ref };
+      // Strip the leading Basmala so the word-by-word lesson is just this ayah's words.
+      const { text: cleanArabic } = splitBismillah(surah, ayahNo, (a as any).text_uthmani);
+      const data: AyahData = { arabic: cleanArabic, translation, reference: ref };
       setAyah(data);
 
       const res = await learnAyah(data.arabic, data.translation ?? undefined, ref);

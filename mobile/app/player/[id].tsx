@@ -9,6 +9,7 @@ import { useLocalSearchParams } from "expo-router";
 import { Text, Header, IslamicPattern } from "@/components";
 import { colors, spacing, radius, gradients } from "@/theme/tokens";
 import { useSurah, AyahRow } from "@/features/reader/useSurah";
+import { splitBismillah, BISMILLAH_AR } from "@/features/reader/bismillah";
 
 type Mode = "recite" | "translate";
 
@@ -134,7 +135,9 @@ export default function Player() {
         keyExtractor={(a) => String(a.id)}
         contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingBottom: 160 }}
         onScrollToIndexFailed={() => {}}
-        renderItem={({ item, index }) => (
+        renderItem={({ item, index }) => {
+          const { hasBismillah, text: arabicText } = splitBismillah(surahId, item.number_in_surah, item.text_uthmani);
+          return (
           <Pressable
             onPress={() => playIndex(index)}
             style={{
@@ -146,11 +149,16 @@ export default function Player() {
               borderColor: index === idx && playing ? colors.gold : colors.line,
             }}
           >
+            {hasBismillah && (
+              <Text style={{ fontFamily: "Amiri", fontSize: 22, lineHeight: 42, textAlign: "center", marginBottom: 6 }} color={colors.goldSoft}>
+                {BISMILLAH_AR}
+              </Text>
+            )}
             <Text variant="caption" color={colors.gold}>
               {surahId}:{item.number_in_surah}
             </Text>
             <Text style={{ fontFamily: "Amiri", fontSize: 26, lineHeight: 48, textAlign: "right" }} color={colors.text}>
-              {item.text_uthmani}
+              {arabicText}
             </Text>
             {item.translation && (
               <Text variant="body" color={colors.textMuted} style={{ marginTop: 4 }}>
@@ -158,7 +166,8 @@ export default function Player() {
               </Text>
             )}
           </Pressable>
-        )}
+          );
+        }}
       />
 
       {/* Transport bar */}

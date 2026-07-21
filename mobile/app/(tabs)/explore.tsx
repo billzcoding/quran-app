@@ -16,20 +16,28 @@ const WORSHIP = [
   { name: "Mosques", desc: "Find nearby", icon: "business" as const, route: "/mosques", tint: colors.mint },
 ];
 
+// The mission: understanding the Qur'an's topics — featured as main features.
+const UNDERSTAND = [
+  { title: "Learn Arabic", desc: "Understand the Qur'an word by word", icon: "language" as const, route: "/learn", gradient: gradients.royal },
+  { title: "Themes of the Qur'an", desc: "Study its core teachings with references", icon: "bulb" as const, route: "/topics", gradient: gradients.aurora },
+  { title: "Guidance for Life", desc: "What the Qur'an says for how you feel", icon: "compass" as const, route: "/guidance", gradient: gradients.emerald },
+  { title: "Ayah Finder", desc: "Find verses by topic or word", icon: "search" as const, route: "/finder", gradient: gradients.goldGlow },
+];
+
 const TOOLS = [
   { name: "Watch & Learn", desc: "English talks by topic", icon: "play-circle" as const, route: "/videos", tint: colors.gold },
-  { name: "Ayah Finder", desc: "Search by topic or word", icon: "search" as const, route: "/finder", tint: colors.mint },
   { name: "Prophets", desc: "Stories & lessons", icon: "star" as const, route: "/prophets", tint: colors.goldSoft },
   { name: "Quiz", desc: "Test your knowledge", icon: "game-controller" as const, route: "/trivia", tint: colors.emeraldSoft },
 ];
 
+// Themes now open a full topic study (overview + verses + lessons), not just search.
 const THEMES = [
-  { name: "Patience", ar: "الصبر", icon: "hourglass" as const, q: "patient" },
-  { name: "Gratitude", ar: "الشكر", icon: "heart" as const, q: "grateful" },
-  { name: "Repentance", ar: "التوبة", icon: "refresh" as const, q: "repent" },
-  { name: "Anxiety", ar: "القلق", icon: "cloud" as const, q: "fear" },
-  { name: "Family", ar: "الأسرة", icon: "people" as const, q: "parents" },
-  { name: "Prayer", ar: "الصلاة", icon: "moon" as const, q: "prayer" },
+  { name: "Patience", ar: "الصبر", icon: "hourglass" as const, q: "patience (sabr) in the Qur'an" },
+  { name: "Gratitude", ar: "الشكر", icon: "heart" as const, q: "gratitude (shukr) in the Qur'an" },
+  { name: "Repentance", ar: "التوبة", icon: "refresh" as const, q: "repentance (tawbah) in the Qur'an" },
+  { name: "Anxiety", ar: "القلق", icon: "cloud" as const, q: "dealing with anxiety and worry" },
+  { name: "Family", ar: "الأسرة", icon: "people" as const, q: "kindness to parents and family" },
+  { name: "Prayer", ar: "الصلاة", icon: "moon" as const, q: "the importance of prayer (salah)" },
 ];
 
 export default function Explore() {
@@ -42,6 +50,29 @@ export default function Explore() {
             Discover the Qur'an by theme and tool
           </Text>
         </View>
+
+        {/* Featured: Community */}
+        <Animated.View entering={FadeInDown.duration(400)} style={{ paddingHorizontal: spacing.lg, marginBottom: spacing.md }}>
+          <Pressable onPress={() => router.push("/community")} style={{ borderRadius: radius.xl, overflow: "hidden", borderWidth: 1, borderColor: colors.glassBorder }}>
+            <LinearGradient colors={gradients.goldGlow} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: spacing.xl }}>
+              <IslamicPattern color={colors.bg} opacity={0.08} tile={46} />
+              <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
+                <View style={{ width: 52, height: 52, borderRadius: radius.full, backgroundColor: "rgba(0,0,0,0.18)", alignItems: "center", justifyContent: "center" }}>
+                  <Ionicons name="people" size={26} color={colors.bg} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text variant="h2" color={colors.bg}>
+                    Community
+                  </Text>
+                  <Text variant="caption" color={colors.bg} style={{ opacity: 0.8 }}>
+                    Connect with scholars & students · learn together
+                  </Text>
+                </View>
+                <Ionicons name="arrow-forward" size={22} color={colors.bg} />
+              </View>
+            </LinearGradient>
+          </Pressable>
+        </Animated.View>
 
         {/* Featured: Prayer Times */}
         <Animated.View entering={FadeInDown.duration(450)} style={{ paddingHorizontal: spacing.lg }}>
@@ -83,31 +114,38 @@ export default function Explore() {
           </Pressable>
         </Animated.View>
 
-        {/* Featured: Learn Arabic */}
-        <Animated.View entering={FadeInDown.delay(80).duration(450)} style={{ paddingHorizontal: spacing.lg, marginTop: spacing.md }}>
-          <Pressable
-            onPress={() => router.push("/learn")}
-            style={{ borderRadius: radius.xl, overflow: "hidden", borderWidth: 1, borderColor: colors.glassBorder }}
-          >
-            <LinearGradient colors={gradients.royal} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: spacing.xl }}>
-              <IslamicPattern color={colors.gold} opacity={0.08} tile={46} />
-              <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
-                <View style={{ width: 52, height: 52, borderRadius: radius.full, backgroundColor: colors.glassStrong, alignItems: "center", justifyContent: "center" }}>
-                  <Ionicons name="language" size={26} color={colors.gold} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text variant="h2" color={colors.text}>
-                    Learn Arabic
-                  </Text>
-                  <Text variant="caption" color={colors.goldSoft}>
-                    Understand the Qur'an word by word · hear each word
-                  </Text>
-                </View>
-                <Ionicons name="arrow-forward" size={22} color={colors.text} />
-              </View>
-            </LinearGradient>
-          </Pressable>
-        </Animated.View>
+        {/* ===== UNDERSTAND THE QUR'AN — the core mission ===== */}
+        <Text variant="caption" color={colors.gold} style={{ paddingHorizontal: spacing.lg, marginTop: spacing.xl, marginBottom: spacing.sm }}>
+          UNDERSTAND THE QUR'AN
+        </Text>
+        <View style={{ paddingHorizontal: spacing.lg, gap: spacing.md }}>
+          {UNDERSTAND.map((u, i) => (
+            <Animated.View key={u.title} entering={FadeInDown.delay(i * 60).duration(450)}>
+              <Pressable
+                onPress={() => router.push(u.route as any)}
+                style={{ borderRadius: radius.xl, overflow: "hidden", borderWidth: 1, borderColor: colors.glassBorder }}
+              >
+                <LinearGradient colors={u.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: spacing.lg }}>
+                  <IslamicPattern color={colors.text} opacity={0.07} tile={44} />
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
+                    <View style={{ width: 48, height: 48, borderRadius: radius.full, backgroundColor: colors.glassStrong, alignItems: "center", justifyContent: "center" }}>
+                      <Ionicons name={u.icon} size={24} color={colors.text} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text variant="h2" color={colors.text} style={{ fontSize: 18 }}>
+                        {u.title}
+                      </Text>
+                      <Text variant="caption" color={colors.goldSoft}>
+                        {u.desc}
+                      </Text>
+                    </View>
+                    <Ionicons name="arrow-forward" size={20} color={colors.text} />
+                  </View>
+                </LinearGradient>
+              </Pressable>
+            </Animated.View>
+          ))}
+        </View>
 
         {/* Worship grid */}
         <Text
@@ -201,54 +239,6 @@ export default function Explore() {
           ))}
         </View>
 
-        {/* Themes */}
-        <Text
-          variant="caption"
-          color={colors.textMuted}
-          style={{ paddingHorizontal: spacing.lg, marginTop: spacing.xl, marginBottom: spacing.sm }}
-        >
-          THEMES
-        </Text>
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.md, paddingHorizontal: spacing.lg }}>
-          {THEMES.map((t, i) => (
-            <Animated.View key={t.name} entering={FadeInDown.delay(i * 50).duration(400)} style={{ width: "47%" }}>
-              <Pressable
-                onPress={() => router.push(`/finder?q=${t.q}`)}
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: spacing.md,
-                  padding: spacing.md,
-                  borderRadius: radius.lg,
-                  backgroundColor: colors.bgElevated,
-                  borderWidth: 1,
-                  borderColor: colors.line,
-                }}
-              >
-                <View
-                  style={{
-                    width: 38,
-                    height: 38,
-                    borderRadius: radius.full,
-                    backgroundColor: colors.surface,
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Ionicons name={t.icon} size={18} color={colors.emeraldSoft} />
-                </View>
-                <View>
-                  <Text variant="bodyStrong" style={{ fontSize: 15 }}>
-                    {t.name}
-                  </Text>
-                  <Text style={{ fontFamily: "Amiri", fontSize: 15 }} color={colors.gold}>
-                    {t.ar}
-                  </Text>
-                </View>
-              </Pressable>
-            </Animated.View>
-          ))}
-        </View>
       </ScrollView>
     </SafeAreaView>
   );

@@ -10,7 +10,7 @@ export interface Option {
 }
 
 export interface Step {
-  key: "language" | "translationId" | "reciterId" | "goals" | "lifeMoment";
+  key: "role" | "language" | "translationId" | "reciterId" | "goals" | "lifeMoment";
   title: string;
   subtitle: string;
   multi?: boolean;
@@ -19,6 +19,16 @@ export interface Step {
 
 /** The personalization quiz definition (mirrors Bible Chat's onboarding funnel). */
 export const STEPS: Step[] = [
+  {
+    key: "role",
+    title: "How will you use Qur'an Chat?",
+    subtitle: "This connects you with the right community.",
+    options: [
+      { value: "learner", label: "Just learning", sub: "For myself", icon: "book-outline" },
+      { value: "student", label: "I'm a student", sub: "Studying with teachers", icon: "school-outline" },
+      { value: "scholar", label: "I'm a scholar / teacher", sub: "I teach others", icon: "ribbon-outline" },
+    ],
+  },
   {
     key: "language",
     title: "Choose your language",

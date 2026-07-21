@@ -1,5 +1,5 @@
 import { View, Pressable, ScrollView } from "react-native";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { BlurView } from "expo-blur";
@@ -19,9 +19,18 @@ import { Text, Skeleton, IslamicPattern, MosqueSilhouette, Crescent, Shine } fro
 import { colors, spacing, radius, gradients } from "@/theme/tokens";
 import { useDailyContent } from "@/features/home/useDailyContent";
 import { useStreak } from "@/features/streak/useStreak";
+import { unreadNotifCount } from "@/features/social/api";
+
+const NAV = [
+  { icon: "people-outline" as const, route: "/community" },
+  { icon: "newspaper-outline" as const, route: "/feed" },
+  { icon: "chatbubbles-outline" as const, route: "/messages" },
+] as const;
 
 const QUICK = [
   { label: "Ask AI", icon: "sparkles" as const, route: "/(tabs)/chat", tint: colors.gold },
+  { label: "Topics", icon: "bulb" as const, route: "/topics", tint: colors.gold },
+  { label: "Guidance", icon: "compass" as const, route: "/guidance", tint: colors.emeraldSoft },
   { label: "Learn", icon: "language" as const, route: "/learn", tint: colors.mint },
   { label: "Read", icon: "book" as const, route: "/(tabs)/read", tint: colors.mint },
   { label: "Prayer", icon: "compass" as const, route: "/prayer", tint: colors.emeraldSoft },
@@ -34,6 +43,10 @@ const QUICK = [
 export default function Today() {
   const { data: daily, loading } = useDailyContent();
   const streak = useStreak();
+  const [unread, setUnread] = useState(0);
+  useEffect(() => {
+    unreadNotifCount().then(setUnread).catch(() => {});
+  }, []);
   const today = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
 
   // Gently floating crescent.
@@ -64,8 +77,35 @@ export default function Today() {
             {/* geometric lattice */}
             <IslamicPattern color={colors.gold} opacity={0.10} tile={52} />
 
-            {/* glowing crescent, floating */}
-            <Animated.View style={[{ position: "absolute", top: 10, right: 14 }, floatStyle]}>
+            {/* Community quick-nav (top-right): find · feed · messages · notifications */}
+            <View style={{ flexDirection: "row", justifyContent: "flex-end", gap: spacing.sm, marginBottom: spacing.sm }}>
+              {NAV.map((n) => (
+                <Pressable
+                  key={n.route}
+                  onPress={() => router.push(n.route as any)}
+                  style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.glassStrong, borderWidth: 1, borderColor: colors.glassBorder, alignItems: "center", justifyContent: "center" }}
+                >
+                  <Ionicons name={n.icon} size={19} color={colors.text} />
+                </Pressable>
+              ))}
+              {/* notifications with unread badge */}
+              <Pressable
+                onPress={() => router.push("/notifications")}
+                style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.glassStrong, borderWidth: 1, borderColor: colors.glassBorder, alignItems: "center", justifyContent: "center" }}
+              >
+                <Ionicons name="notifications-outline" size={19} color={colors.text} />
+                {unread > 0 && (
+                  <View style={{ position: "absolute", top: -3, right: -3, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: colors.danger, alignItems: "center", justifyContent: "center", paddingHorizontal: 4, borderWidth: 1.5, borderColor: colors.emeraldDeep }}>
+                    <Text variant="caption" color={colors.text} style={{ fontSize: 10 }}>
+                      {unread > 9 ? "9+" : unread}
+                    </Text>
+                  </View>
+                )}
+              </Pressable>
+            </View>
+
+            {/* glowing crescent, floating (behind, lower so it doesn't clash with nav) */}
+            <Animated.View style={[{ position: "absolute", top: 64, right: 20, opacity: 0.9 }, floatStyle]}>
               <View
                 style={{
                   position: "absolute",
@@ -81,7 +121,7 @@ export default function Today() {
                   shadowRadius: 40,
                 }}
               />
-              <Crescent size={78} color={colors.goldSoft} />
+              <Crescent size={58} color={colors.goldSoft} />
             </Animated.View>
 
             <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>
@@ -89,8 +129,13 @@ export default function Today() {
                 <Text variant="caption" color={colors.goldSoft}>
                   {today.toUpperCase()}
                 </Text>
-                <Text variant="display" color={colors.text} style={{ marginTop: 4 }}>
-                  Assalamu{"\n"}alaikum
+                <Text
+                  color={colors.text}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  style={{ marginTop: 4, fontSize: 30, fontWeight: "800", letterSpacing: -0.4 }}
+                >
+                  Assalamu alaikum
                 </Text>
                 {/* streak chip */}
                 <View

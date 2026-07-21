@@ -8,6 +8,7 @@ import { Audio } from "expo-av";
 import { Text, Header, IslamicPattern } from "@/components";
 import { colors, spacing, radius, gradients } from "@/theme/tokens";
 import { useSurah, AyahRow } from "@/features/reader/useSurah";
+import { splitBismillah, BISMILLAH_AR } from "@/features/reader/bismillah";
 import { useHifz, HifzStatus } from "@/features/hifz/hifz";
 import { supabase } from "@/lib/supabase";
 
@@ -157,6 +158,7 @@ export default function SurahScreen() {
           renderItem={({ item }) => (
             <AyahCard
               ayah={item}
+              surahId={surahId}
               playing={playingId === item.id}
               bookmarked={bookmarks.has(item.id)}
               highlighted={item.number_in_surah === targetAyah}
@@ -185,6 +187,7 @@ export default function SurahScreen() {
 
 function AyahCard({
   ayah,
+  surahId,
   playing,
   bookmarked,
   highlighted,
@@ -196,6 +199,7 @@ function AyahCard({
   onLearn,
 }: {
   ayah: AyahRow;
+  surahId: number;
   playing: boolean;
   bookmarked: boolean;
   highlighted: boolean;
@@ -206,6 +210,7 @@ function AyahCard({
   onHifz: () => void;
   onLearn: () => void;
 }) {
+  const { hasBismillah, text: arabicText } = splitBismillah(surahId, ayah.number_in_surah, ayah.text_uthmani);
   return (
     <View
       style={{
@@ -217,6 +222,15 @@ function AyahCard({
         marginBottom: spacing.md,
       }}
     >
+      {/* Basmala shown on its own line above the first ayah */}
+      {hasBismillah && (
+        <Text
+          style={{ fontFamily: "Amiri", fontSize: 24, lineHeight: 46, textAlign: "center", marginBottom: spacing.md }}
+          color={colors.goldSoft}
+        >
+          {BISMILLAH_AR}
+        </Text>
+      )}
       {/* Top row: ayah number + actions */}
       <View style={{ flexDirection: "row", alignItems: "center", marginBottom: spacing.md }}>
         <View
@@ -267,7 +281,7 @@ function AyahCard({
         style={{ fontFamily: "Amiri", fontSize: 28, lineHeight: 52, textAlign: "right" }}
         color={colors.text}
       >
-        {ayah.text_uthmani}
+        {arabicText}
       </Text>
 
       {/* Transliteration */}

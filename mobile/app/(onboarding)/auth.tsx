@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { View, TextInput, Platform } from "react-native";
 import * as AppleAuthentication from "expo-apple-authentication";
+import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { Text, Button, Screen, IslamicPattern, Crescent } from "@/components";
 import { colors, spacing, radius } from "@/theme/tokens";
@@ -19,25 +20,29 @@ export default function Auth() {
   const [mode, setMode] = useState<"signin" | "signup">("signup");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [awaitingConfirm, setAwaitingConfirm] = useState<string | null>(null);
   const completeOnboarding = useAppStore((s) => s.completeOnboarding);
   const draft = useAppStore((s) => s.draftProfile);
 
   const finish = async () => {
-    // Persist the onboarding answers to the user's profile (only possible when
-    // signed in; guests keep the choices locally via the store).
+    // Save onboarding answers WITHOUT clobbering an existing profile.
+    // Only fields the user actually chose this session are written — so a
+    // returning user (empty draft) never has their saved role/prefs reset.
     try {
       const {
         data: { user },
       } = await supabase.auth.getUser();
       if (user) {
-        await supabase.from("profiles").upsert({
-          id: user.id,
-          language: draft.language ?? "en",
-          translation_id: draft.translationId ?? "en.sahih",
-          reciter_id: draft.reciterId ?? "alafasy",
-          goals: draft.goals ?? [],
-          life_moment: draft.lifeMoment ?? null,
-        });
+        const patch: Record<string, any> = {};
+        if (draft.role) patch.role = draft.role;
+        if (draft.language) patch.language = draft.language;
+        if (draft.translationId) patch.translation_id = draft.translationId;
+        if (draft.reciterId) patch.reciter_id = draft.reciterId;
+        if (draft.goals && draft.goals.length) patch.goals = draft.goals;
+        if (draft.lifeMoment) patch.life_moment = draft.lifeMoment;
+        if (Object.keys(patch).length) {
+          await supabase.from("profiles").update(patch).eq("id", user.id);
+        }
       }
     } catch {
       /* non-blocking — don't trap the user in onboarding on a write error */
@@ -73,9 +78,7 @@ export default function Auth() {
         const data = await signUpWithEmail(email, password);
         // If email confirmation is ON in Supabase, signUp returns no session.
         if (!data.session) {
-          setError(
-            "Account created, but this project requires email confirmation. Turn it off in Supabase (Authentication → Providers → Email → 'Confirm email' OFF) to sign in instantly, or confirm via the email link.",
-          );
+          setAwaitingConfirm(email);
           return;
         }
       } else {
@@ -88,6 +91,41 @@ export default function Auth() {
       setLoading(false);
     }
   };
+
+  if (awaitingConfirm) {
+    return (
+      <Screen>
+        <IslamicPattern color={colors.gold} opacity={0.05} tile={54} />
+        <View style={{ flex: 1, justifyContent: "center", alignItems: "center", gap: spacing.md, paddingHorizontal: spacing.md }}>
+          <View style={{ width: 84, height: 84, borderRadius: 42, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: colors.line }}>
+            <Ionicons name="mail-open-outline" size={38} color={colors.gold} />
+          </View>
+          <Text variant="h1" center style={{ marginTop: spacing.md }}>
+            Check your inbox
+          </Text>
+          <Text variant="body" color={colors.textMuted} center>
+            We've sent a confirmation link to
+          </Text>
+          <Text variant="bodyStrong" color={colors.gold} center>
+            {awaitingConfirm}
+          </Text>
+          <Text variant="caption" color={colors.textFaint} center style={{ marginTop: spacing.xs, maxWidth: 300 }}>
+            Tap the link in that email, then come back and sign in. Don't forget to check spam.
+          </Text>
+
+          <View style={{ height: spacing.lg }} />
+          <Button
+            label="I've confirmed — Sign in"
+            onPress={() => {
+              setMode("signin");
+              setAwaitingConfirm(null);
+            }}
+          />
+          <Button label="Use a different email" variant="ghost" onPress={() => setAwaitingConfirm(null)} />
+        </View>
+      </Screen>
+    );
+  }
 
   return (
     <Screen>

@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import * as Speech from "expo-speech";
 import { router } from "expo-router";
 import Animated, { FadeInUp } from "react-native-reanimated";
 import { Text } from "@/components/Text";
@@ -19,6 +20,15 @@ import { colors, spacing, radius, gradients } from "@/theme/tokens";
 import { streamChat } from "@/lib/api";
 import { extractCitations } from "@/lib/citations";
 import { supabase } from "@/lib/supabase";
+import { useVoiceInput } from "@/features/voice/useVoiceInput";
+
+/** Remove markdown so the spoken answer sounds natural. */
+const forSpeech = (t: string) =>
+  t
+    .replace(/[#*>`_~]/g, "")
+    .replace(/\(([^)]*\d+:\d+[^)]*)\)/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
 
 interface Message {
   id: string;
@@ -36,8 +46,35 @@ export function ChatScreen({ initialPrompt }: { initialPrompt?: string }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  const [speakingId, setSpeakingId] = useState<string | null>(null);
+  const [autoSpeak, setAutoSpeak] = useState(false);
   const listRef = useRef<FlatList>(null);
   const chatIdRef = useRef<string | null>(null);
+
+  // Speak (or stop) a message aloud.
+  const speak = useCallback((id: string, content: string) => {
+    if (speakingId === id) {
+      Speech.stop();
+      setSpeakingId(null);
+      return;
+    }
+    Speech.stop();
+    setSpeakingId(id);
+    Speech.speak(forSpeech(content), {
+      language: "en-US",
+      onDone: () => setSpeakingId(null),
+      onStopped: () => setSpeakingId(null),
+      onError: () => setSpeakingId(null),
+    });
+  }, [speakingId]);
+
+  // Voice input (dictation).
+  const voice = useVoiceInput({
+    onInterim: (t) => setInput(t),
+    onFinal: (t) => setInput(t),
+  });
+
+  useEffect(() => () => Speech.stop(), []);
 
   const scrollToEnd = () =>
     setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 50);
@@ -74,6 +111,7 @@ export function ChatScreen({ initialPrompt }: { initialPrompt?: string }) {
           );
         }
         persist(chatIdRef, trimmed, acc).catch(() => {});
+        if (acc && autoSpeak) speak(assistantMsg.id, acc);
       } catch (e: any) {
         const detail =
           e?.message === "Failed to fetch"
@@ -89,7 +127,7 @@ export function ChatScreen({ initialPrompt }: { initialPrompt?: string }) {
         scrollToEnd();
       }
     },
-    [busy, messages],
+    [busy, messages, autoSpeak, speak],
   );
 
   useEffect(() => {
@@ -108,9 +146,20 @@ export function ChatScreen({ initialPrompt }: { initialPrompt?: string }) {
         data={messages}
         keyExtractor={(m) => m.id}
         contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xl }}
-        renderItem={({ item }) => <Bubble message={item} />}
+        renderItem={({ item }) => (
+          <Bubble message={item} speaking={speakingId === item.id} onSpeak={() => speak(item.id, item.content)} />
+        )}
         ListEmptyComponent={<Empty onPick={send} />}
       />
+
+      {voice.listening && (
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing.sm, paddingVertical: spacing.sm, backgroundColor: colors.bgElevated }}>
+          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.danger }} />
+          <Text variant="caption" color={colors.textMuted}>
+            Listening… speak your question
+          </Text>
+        </View>
+      )}
 
       <View
         style={{
@@ -123,10 +172,21 @@ export function ChatScreen({ initialPrompt }: { initialPrompt?: string }) {
           backgroundColor: colors.bgElevated,
         }}
       >
+        {/* Auto-speak toggle */}
+        <Pressable
+          onPress={() => {
+            if (autoSpeak) Speech.stop();
+            setAutoSpeak((v) => !v);
+          }}
+          style={{ width: 46, height: 46, borderRadius: radius.full, alignItems: "center", justifyContent: "center", backgroundColor: autoSpeak ? colors.surface : colors.bg, borderWidth: 1, borderColor: autoSpeak ? colors.gold : colors.line }}
+        >
+          <Ionicons name={autoSpeak ? "volume-high" : "volume-mute"} size={20} color={autoSpeak ? colors.gold : colors.textMuted} />
+        </Pressable>
+
         <TextInput
           value={input}
           onChangeText={setInput}
-          placeholder="Ask about the Qur'an…"
+          placeholder={voice.listening ? "Listening…" : "Ask about the Qur'an…"}
           placeholderTextColor={colors.textFaint}
           multiline
           style={{
@@ -135,7 +195,7 @@ export function ChatScreen({ initialPrompt }: { initialPrompt?: string }) {
             minHeight: 46,
             borderRadius: radius.lg,
             borderWidth: 1,
-            borderColor: colors.line,
+            borderColor: voice.listening ? colors.emerald : colors.line,
             backgroundColor: colors.bg,
             paddingHorizontal: spacing.lg,
             paddingTop: 12,
@@ -144,6 +204,17 @@ export function ChatScreen({ initialPrompt }: { initialPrompt?: string }) {
           }}
           onSubmitEditing={() => send(input)}
         />
+
+        {/* Mic (voice input) — shown when supported (web) */}
+        {voice.supported && (
+          <Pressable
+            onPress={voice.toggle}
+            style={{ width: 46, height: 46, borderRadius: radius.full, alignItems: "center", justifyContent: "center", backgroundColor: voice.listening ? colors.danger : colors.surface, borderWidth: 1, borderColor: voice.listening ? colors.danger : colors.line }}
+          >
+            <Ionicons name={voice.listening ? "stop" : "mic"} size={20} color={voice.listening ? colors.bg : colors.gold} />
+          </Pressable>
+        )}
+
         <Pressable
           onPress={() => send(input)}
           disabled={busy || !input.trim()}
@@ -167,9 +238,10 @@ export function ChatScreen({ initialPrompt }: { initialPrompt?: string }) {
   );
 }
 
-function Bubble({ message }: { message: Message }) {
+function Bubble({ message, speaking, onSpeak }: { message: Message; speaking: boolean; onSpeak: () => void }) {
   const isUser = message.role === "user";
   const citations = isUser ? [] : extractCitations(message.content);
+  const canSpeak = !isUser && !!message.content && message.content !== "…";
 
   return (
     <Animated.View
@@ -195,6 +267,15 @@ function Bubble({ message }: { message: Message }) {
           </Text>
         ) : (
           <Markdown text={message.content || "…"} />
+        )}
+
+        {canSpeak && (
+          <Pressable onPress={onSpeak} hitSlop={8} style={{ flexDirection: "row", alignItems: "center", gap: 5, marginTop: spacing.md, alignSelf: "flex-start" }}>
+            <Ionicons name={speaking ? "stop-circle" : "volume-high-outline"} size={16} color={colors.gold} />
+            <Text variant="caption" color={colors.gold}>
+              {speaking ? "Stop" : "Listen"}
+            </Text>
+          </Pressable>
         )}
       </View>
 

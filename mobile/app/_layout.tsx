@@ -72,6 +72,18 @@ export default function RootLayout() {
             <Stack.Screen name="hifz" options={{ animation: "slide_from_right" }} />
             <Stack.Screen name="hifz-test" options={{ animation: "slide_from_right" }} />
             <Stack.Screen name="learn" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="topics" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="guidance" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="study" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="community" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="community-profile" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="messages" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="dm/[id]" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="feed" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="user/[id]" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="post/[id]" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="notifications" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="guidelines" options={{ animation: "slide_from_right" }} />
             <Stack.Screen name="player/[id]" options={{ animation: "slide_from_bottom" }} />
             <Stack.Screen name="share" options={{ animation: "slide_from_bottom", presentation: "modal" }} />
           </Stack>

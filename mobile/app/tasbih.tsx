@@ -116,11 +116,11 @@ export default function Tasbih() {
                 borderColor: colors.glassBorder,
               }}
             >
-              <Text style={{ fontSize: 72, fontWeight: "800" }} color={colors.text}>
+              <Text style={{ fontSize: 72, lineHeight: 80, fontWeight: "800", textAlign: "center" }} color={colors.text}>
                 {count}
               </Text>
-              <Text variant="caption" color={colors.goldSoft}>
-                / 33
+              <Text variant="caption" color={colors.goldSoft} style={{ marginTop: 2 }}>
+                of 33
               </Text>
             </LinearGradient>
           </Animated.View>

@@ -4,6 +4,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 const ONBOARDING_KEY = "qc.onboardingComplete";
 
 export interface OnboardingProfile {
+  role: string;
   language: string;
   translationId: string;
   reciterId: string;

@@ -7,6 +7,7 @@
   "scripts": {
     "seed": "tsx seed.ts",
     "embeddings": "tsx embeddings.ts",
+    "seed:community": "tsx seed-community.ts",
     "all": "npm run seed && npm run embeddings"
   },
   "dependencies": {
