@@ -16,10 +16,9 @@ import { applyCors } from "../lib/cors";
  */
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
 const EMBED_MODEL = process.env.GEMINI_EMBED_MODEL || "gemini-embedding-001";
-// `gemini-flash-latest` is an alias that always points to the current Flash
-// model (Gemini 1.5 was retired and now 404s). Using the alias avoids future
-// breakage when Google rotates model versions.
-const CHAT_MODEL = process.env.GEMINI_CHAT_MODEL || "gemini-flash-latest";
+// gemini-2.5-flash-lite has the largest free-tier daily quota (~1,000 req/day),
+// unlike the newest gemini-3.5-flash (only ~20/day free). Override via env.
+const CHAT_MODEL = process.env.GEMINI_CHAT_MODEL || "gemini-2.5-flash-lite";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (applyCors(req, res)) return;
@@ -84,7 +83,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (res.headersSent) {
       res.end();
     } else {
-      res.status(500).json({ error: e?.message ?? "Chat failed" });
+      const msg = e?.message ?? "Chat failed";
+      const rateLimited = /429|quota|rate limit|too many requests/i.test(msg);
+      res.status(rateLimited ? 429 : 500).json({
+        error: rateLimited ? "The free AI quota is used up right now. Please wait a minute and try again." : msg,
+      });
     }
   }
 }

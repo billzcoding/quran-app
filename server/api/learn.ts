@@ -10,7 +10,7 @@ import { applyCors } from "../lib/cors";
  * Powered by Gemini in JSON mode so the client can render an interactive lesson.
  */
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
-const MODEL = process.env.GEMINI_CHAT_MODEL || "gemini-flash-latest";
+const MODEL = process.env.GEMINI_CHAT_MODEL || "gemini-2.5-flash-lite";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (applyCors(req, res)) return;
@@ -59,25 +59,54 @@ ${translation ? `Reference translation: ${translation}` : ""}`;
       summary: parsed.summary ?? translation ?? "",
     });
   } catch (e: any) {
-    res.status(500).json({ error: e?.message ?? "Learn request failed" });
+    const msg = e?.message ?? "Learn request failed";
+    const rateLimited = /429|quota|rate limit|too many requests/i.test(msg);
+    res.status(rateLimited ? 429 : 500).json({
+      error: rateLimited
+        ? "The free AI quota is used up right now. Please wait a minute and try again."
+        : msg,
+    });
   }
 }
 
 /**
  * Robustly extract a single JSON object from an LLM response that may include
- * code fences, leading prose, or trailing text after the JSON.
+ * code fences, leading prose, or trailing text/extra objects after the JSON.
+ * We scan for the FIRST balanced {...} object (string-aware), which avoids the
+ * "Unexpected non-whitespace character after JSON" error you get from naively
+ * slicing first-"{" to last-"}" when the model appends anything afterwards.
  */
 function extractJson(text: string): any {
   const cleaned = text.replace(/```json|```/g, "").trim();
   try {
     return JSON.parse(cleaned);
   } catch {
-    /* fall through */
+    /* fall through to balanced-object scan */
   }
+
   const start = cleaned.indexOf("{");
-  const end = cleaned.lastIndexOf("}");
-  if (start >= 0 && end > start) {
-    return JSON.parse(cleaned.slice(start, end + 1));
+  if (start < 0) throw new Error("Model did not return valid JSON.");
+
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let i = start; i < cleaned.length; i++) {
+    const ch = cleaned[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (ch === "\\") escaped = true;
+      else if (ch === '"') inString = false;
+      continue;
+    }
+    if (ch === '"') inString = true;
+    else if (ch === "{") depth++;
+    else if (ch === "}") {
+      depth--;
+      if (depth === 0) {
+        // Found the end of the first complete object.
+        return JSON.parse(cleaned.slice(start, i + 1));
+      }
+    }
   }
   throw new Error("Model did not return valid JSON.");
 }
